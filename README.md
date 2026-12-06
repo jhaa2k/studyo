@@ -28,3 +28,29 @@ Expo SDK 58 · Expo Router · AsyncStorage · expo-notifications · expo-audio �
 
 ## License
 MIT
+
+## Android APK from GitHub Actions
+
+Open **Actions → Studyo Android APK → latest successful run → studyo-android-apk**.
+Extract the ZIP and open `studyo-test.apk` on the phone. The bundle includes
+the app and its audio files; it does not require Expo Go or a Metro server.
+
+The workflow checks TypeScript and planner tests, builds for ARM64 phones and
+x86-64 emulators, verifies the APK and its SHA-256, and checks that Studyo opens
+to Today on an Android 11 emulator. The Gradle release variant is signed with
+Expo's test key. Do not use it as a Play Store release; an existing build signed
+with a different key cannot be updated by this APK.
+
+To build on your own machine with JDK 21 and Android SDK tools installed:
+
+```bash
+npm ci
+python -m pip install numpy==2.3.5
+npm run sounds
+npx --no-install expo prebuild --platform android --no-install
+cd android
+./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64
+```
+
+The APK is at `android/app/build/outputs/apk/release/app-release.apk` (relative to
+the repository root).

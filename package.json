@@ -43,10 +43,12 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
-    "sounds": "python scripts/generate-sounds.py"
+    "sounds": "python scripts/generate-sounds.py",
+    "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/planner.test.mjs"
   },
   "private": true
 }
