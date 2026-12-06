@@ -15,6 +15,13 @@ export function TaskRow({
   const due = new Date(task.dueAt);
   return (
     <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: task.done }}
+      accessibilityLabel={`${task.title}, ${meta.label}, ${showDate ? fmtDate(due) + ', ' : ''}${fmtTime(due)}`}
+      accessibilityActions={[{ name: 'delete', label: 'Delete task' }]}
+      onAccessibilityAction={({ nativeEvent }) => {
+        if (nativeEvent.actionName === 'delete') onLongPress();
+      }}
       onPress={onToggle}
       onLongPress={onLongPress}
       style={({ pressed }) => ({
@@ -27,9 +34,9 @@ export function TaskRow({
         <Txt w="medium" size={15} style={task.done ? { textDecorationLine: 'line-through', opacity: 0.5 } : undefined}>
           {task.title}
         </Txt>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 3 }}>
           <Ionicons name={meta.icon} size={12} color={meta.color} />
-          <Txt size={12} color={theme.sub}>
+          <Txt size={12} color={theme.sub} style={{ flexShrink: 1 }}>
             {meta.label} · {showDate ? `${fmtDate(due)}, ` : ''}{fmtTime(due)}
           </Txt>
           {task.notificationId ? <Ionicons name="notifications" size={12} color={theme.sub} /> : null}

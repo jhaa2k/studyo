@@ -121,3 +121,11 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# Expo / React Native workspace and generated assets
+node_modules/
+.expo/
+expo-env.d.ts
+.web-build/
+dist/
+/assets/sounds/*.wav

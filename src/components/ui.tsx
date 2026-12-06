@@ -78,12 +78,14 @@ export function SectionTitle({ children, right }: { children: string; right?: Re
 }
 
 export function IconButton({
-  icon, onPress, size = 40, color, bg,
-}: { icon: IconName; onPress: () => void; size?: number; color?: string; bg?: string }) {
+  icon, onPress, size = 40, color, bg, label,
+}: { icon: IconName; onPress: () => void; size?: number; color?: string; bg?: string; label?: string }) {
   const { theme } = useApp();
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       hitSlop={8}
       style={({ pressed }) => ({
         width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center',
@@ -176,11 +178,13 @@ export function GhostButton({ label, onPress, icon }: { label: string; onPress: 
   );
 }
 
-export function Fab({ onPress, icon = 'add' }: { onPress: () => void; icon?: IconName }) {
+export function Fab({ onPress, icon = 'add', label = 'Add' }: { onPress: () => void; icon?: IconName; label?: string }) {
   const { theme } = useApp();
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       style={({ pressed }) => ({
         position: 'absolute', right: 20, bottom: 24, width: 60, height: 60, borderRadius: 30,
         backgroundColor: theme.primary, alignItems: 'center', justifyContent: 'center',
