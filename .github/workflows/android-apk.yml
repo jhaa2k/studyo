@@ -83,10 +83,26 @@ jobs:
           sdkmanager --install "platforms;android-$compile" "build-tools;$tools" "ndk;$ndk" 'cmake;3.22.1'
       - name: Assemble standalone release-mode test APK
         working-directory: android
+        shell: bash
         run: |
-          ./gradlew :app:assembleRelease --no-daemon --max-workers=4 \
-            -PreactNativeArchitectures=arm64-v8a,x86_64 \
+          set -euo pipefail
+          args=(
+            :app:assembleRelease --no-daemon --max-workers=4
+            -PreactNativeArchitectures=arm64-v8a,x86_64
             "-Dorg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g"
+          )
+          log="$RUNNER_TEMP/studyo-gradle-first.log"
+          if ./gradlew "${args[@]}" 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          if grep -Fq 'org.gradle.toolchains.foojay-resolver-convention' "$log" &&
+             grep -Fq 'could not resolve plugin artifact' "$log"; then
+            echo "::warning::Gradle could not download the Foojay plugin. Retrying once with refreshed dependencies."
+            sleep 10
+            ./gradlew "${args[@]}" --refresh-dependencies --stacktrace
+          else
+            exit 1
+          fi
       - name: Verify manifest, architectures and signature
         shell: bash
         env:
