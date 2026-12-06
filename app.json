@@ -2,7 +2,7 @@
   "expo": {
     "name": "Studyo",
     "slug": "studyo",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "scheme": "studyo",
     "userInterfaceStyle": "automatic",
@@ -16,7 +16,8 @@
         "POST_NOTIFICATIONS",
         "SCHEDULE_EXACT_ALARM",
         "VIBRATE"
-      ]
+      ],
+      "versionCode": 2
     },
     "plugins": [
       "expo-router",

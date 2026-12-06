@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildTodayPlan, upcomingCountdowns } from '../src/lib/planner.ts';
+import { applyTaskEdit, moveTaskToDay } from '../src/lib/taskEdit.ts';
 
 const date = (day, hour = 0, min = 0) => new Date(2026, 5, day, hour, min);
 const task = (id, date, done = false) => ({
@@ -64,4 +65,70 @@ test('today uses local calendar boundaries even on daylight-saving transition da
   const result = buildTodayPlan([task('last minute', endOfDay), task('midnight', midnight)], +now);
   assert.deepEqual(ids(result.today), ['last minute']);
   assert.deepEqual(ids(result.upcoming), ['midnight']);
+});
+
+const editable = () => ({ ...task('study block', date(14, 9)), notificationId: 'old-alarm' });
+const inputFor = (value) => ({
+  title: value.title, category: value.category, dueAt: new Date(value.dueAt), remind: true,
+});
+const recordAlarm = (newId = 'new-alarm') => {
+  const calls = [];
+  return {
+    calls,
+    schedule: async (input) => { calls.push(['schedule', input.title, +input.dueAt]); return newId; },
+    cancel: async (id) => { calls.push(['cancel', id]); },
+  };
+};
+
+test('editing a task preserves its ID and replaces its obsolete alarm', async () => {
+  const original = editable();
+  const alarm = recordAlarm();
+  const dueAt = date(15, 11, 35);
+  const change = await applyTaskEdit(original, {
+    ...inputFor(original), title: 'Revised', category: 'design', dueAt,
+  }, alarm);
+  assert.deepEqual(alarm.calls, [['cancel', 'old-alarm'], ['schedule', 'Revised', +dueAt]]);
+  assert.deepEqual(change, {
+    task: { ...original, title: 'Revised', category: 'design', dueAt: dueAt.toISOString(), notificationId: 'new-alarm' },
+    alarmFailed: false,
+  });
+  assert.equal(original.title, 'study block');
+});
+
+test('an unchanged active alarm is not scheduled twice', async () => {
+  const original = editable();
+  const alarm = recordAlarm();
+  const change = await applyTaskEdit(original, inputFor(original), alarm);
+  assert.deepEqual(change, { task: original, alarmFailed: false });
+  assert.deepEqual(alarm.calls, []);
+});
+
+test('a failed replacement still saves the edits and reports the missing alarm', async () => {
+  const original = editable();
+  const alarm = recordAlarm(null);
+  const change = await applyTaskEdit(original, { ...inputFor(original), title: 'No stale alarm' }, alarm);
+  assert.equal(change.task.title, 'No stale alarm');
+  assert.equal(change.task.notificationId, null);
+  assert.equal(change.alarmFailed, true);
+  assert.deepEqual(alarm.calls.map(([action]) => action), ['cancel', 'schedule']);
+});
+
+test('editing a completed task or turning off its alarm cannot schedule a new one', async () => {
+  for (const done of [true, false]) {
+    const original = { ...editable(), done };
+    const alarm = recordAlarm();
+    const change = await applyTaskEdit(original, { ...inputFor(original), remind: done }, alarm);
+    assert.equal(change.task.done, done);
+    assert.equal(change.task.notificationId, null);
+    assert.equal(change.alarmFailed, false);
+    assert.deepEqual(alarm.calls, [['cancel', 'old-alarm']]);
+  }
+});
+
+test('rescheduling to tomorrow preserves local time across a month boundary', () => {
+  const due = new Date(2026, 0, 18, 16, 42);
+  const now = new Date(2026, 0, 31, 23, 39);
+  assert.equal(+moveTaskToDay(due, 1, now), +new Date(2026, 1, 1, 16, 42));
+  assert.equal(+moveTaskToDay(due, 0, now), +new Date(2026, 0, 31, 16, 42));
+  assert.equal(due.getDate(), 18);
 });

@@ -11,12 +11,13 @@ import { AddSheet } from '../../components/AddSheet';
 import { useNow } from '../../lib/hooks';
 import { fmtDate, fmtTime, greeting } from '../../lib/time';
 import { buildTodayPlan, upcomingCountdowns } from '../../lib/planner';
+import type { Task } from '../../lib/types';
 import { categoryMeta } from '../../theme/theme';
 
 export default function Today() {
   const { data, theme, isDark, toggleTask, deleteTask, deleteCountdown, updateSettings } = useApp();
   const now = useNow(15000);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState<'new' | Task | null>(null);
 
   const [showEarlier, setShowEarlier] = useState(false);
   const [showUpcoming, setShowUpcoming] = useState(false);
@@ -41,7 +42,7 @@ export default function Today() {
     ]);
 
   return (
-    <Screen fab={<Fab label="Add a task or countdown" onPress={() => setSheet(true)} />}>
+    <Screen fab={<Fab label="Add a task or countdown" onPress={() => setSheet('new')} />}>
       <Header
         subtitle={fmtDate(new Date(now))}
         title={`${greeting(new Date(now))}, ${data.settings.name}`}
@@ -111,7 +112,7 @@ export default function Today() {
       {todays.length === 0 ? (
         <Card style={{ gap: 12 }}>
           <Txt color={theme.sub} size={13}>No tasks for today. Add a study block or a design to-do.</Txt>
-          <GhostButton label="Add a task" icon="add" onPress={() => setSheet(true)} />
+          <GhostButton label="Add a task" icon="add" onPress={() => setSheet('new')} />
         </Card>
       ) : (
         todays.map((t) => (
@@ -119,6 +120,7 @@ export default function Today() {
             key={t.id}
             task={t}
             onToggle={() => onToggle(t.id, t.done)}
+            onEdit={() => setSheet(t)}
             onLongPress={() => confirmDelete(t.title, () => deleteTask(t.id))}
           />
         ))
@@ -133,6 +135,7 @@ export default function Today() {
               task={t}
               showDate
               onToggle={() => onToggle(t.id, t.done)}
+              onEdit={() => setSheet(t)}
               onLongPress={() => confirmDelete(t.title, () => deleteTask(t.id))}
             />
           ))}
@@ -151,6 +154,7 @@ export default function Today() {
               task={t}
               showDate
               onToggle={() => onToggle(t.id, t.done)}
+              onEdit={() => setSheet(t)}
               onLongPress={() => confirmDelete(t.title, () => deleteTask(t.id))}
             />
           ))}
@@ -160,7 +164,7 @@ export default function Today() {
         </>
       ) : null}
 
-      <AddSheet visible={sheet} onClose={() => setSheet(false)} />
+      {sheet ? <AddSheet key={sheet === 'new' ? 'new' : sheet.id} task={sheet === 'new' ? undefined : sheet} onClose={() => setSheet(null)} /> : null}
     </Screen>
   );
 }

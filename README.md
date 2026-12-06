@@ -3,7 +3,7 @@
 A creative study & focus planner for college students who also freelance as designers. Built with Expo (React Native) + TypeScript, fully offline.
 
 ## Features
-- **Today**: compact progress and next-task cards, unfinished tasks from previous days, expandable future schedule, exam/deadline countdowns, and quick add (tasks with exact-time alarms)
+- **Today**: compact progress and next-task cards, unfinished tasks from previous days, expandable future schedule, exam/deadline countdowns, and quick add (tasks with exact-time alarms). Tap the pencil to edit a task, move it to today or tomorrow, or change its reminder
 - **Focus**: Pomodoro / Deep Work / Break / custom timer (timestamp-based, survives app switches), ambient sounds, session log
 - **Notes & Assets**: colour-coded sticky notes, quick-copy links, formula scratchpad
 - **Habits & Stats**: habit streaks with daily reminders, weekly focus-hours chart, settings (theme, notifications, daily goal)

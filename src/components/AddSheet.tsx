@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Alert, Switch, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { useApp } from '../context/AppContext';
 import { Chip, Field, PrimaryButton, Segmented, Sheet, Txt } from './ui';
 import { DateTimeField } from './DateTimeField';
-import { Category } from '../lib/types';
+import { moveTaskToDay } from '../lib/taskEdit';
+import { Category, Task } from '../lib/types';
 import { categoryMeta } from '../theme/theme';
 
 const defaultWhen = () => {
@@ -13,23 +14,24 @@ const defaultWhen = () => {
   return d;
 };
 
-export function AddSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const { theme, addTask, addCountdown } = useApp();
+export function AddSheet({ onClose, task }: { onClose: () => void; task?: Task }) {
+  const { theme, addTask, editTask, addCountdown } = useApp();
   const [type, setType] = useState<'task' | 'countdown'>('task');
-  const [title, setTitle] = useState('');
-  const [category, setCategory] = useState<Category>('study');
+  const [title, setTitle] = useState(task?.title ?? '');
+  const [category, setCategory] = useState<Category>(task?.category ?? 'study');
   const [cKind, setCKind] = useState<'exam' | 'deadline'>('exam');
-  const [when, setWhen] = useState<Date>(defaultWhen);
-  const [remind, setRemind] = useState(true);
+  const [when, setWhen] = useState<Date>(() => {
+    const due = task ? new Date(task.dueAt) : defaultWhen();
+    return Number.isFinite(due.getTime()) ? due : defaultWhen();
+  });
+  const [remind, setRemind] = useState(!task || (!task.done && !!task.notificationId && Date.parse(task.dueAt) > Date.now()));
   const [busy, setBusy] = useState(false);
 
-  const close = () => {
-    setTitle('');
-    setWhen(defaultWhen());
-    onClose();
-  };
+  const saving = useRef(false);
+  const close = () => { if (!saving.current) onClose(); };
 
   const save = async () => {
+    if (saving.current) return;
     const name = title.trim();
     if (!name) {
       Alert.alert('Add a title', 'Give your task a short name first.');
@@ -39,29 +41,44 @@ export function AddSheet({ visible, onClose }: { visible: boolean; onClose: () =
       Alert.alert('Pick a future time', 'Alarms can only be scheduled for a time that is still ahead.');
       return;
     }
+    saving.current = true;
     setBusy(true);
-    const ok =
-      type === 'task'
-        ? await addTask({ title: name, category, dueAt: when, remind })
-        : await addCountdown({ title: name, kind: cKind, targetAt: when, remind });
-    setBusy(false);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    if (!ok) {
-      Alert.alert('Saved without alarm', 'Notifications are off or the reminder time has passed. Enable notifications in Habits & Stats → Settings.');
+    try {
+      const input = { title: name, category, dueAt: when, remind };
+      let ok: boolean;
+      if (task) {
+        const result = await editTask(task.id, input);
+        if (result === 'unavailable') {
+          Alert.alert('Task unavailable', 'Close the editor and try again.');
+          return;
+        }
+        ok = result === 'saved';
+      } else {
+        ok = type === 'task'
+          ? await addTask(input)
+          : await addCountdown({ title: name, kind: cKind, targetAt: when, remind });
+      }
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      onClose();
+      if (!ok) {
+        Alert.alert('Saved without alarm', 'Check notification and alarm permissions, or choose a time further in the future.');
+      }
+    } finally {
+      saving.current = false;
+      setBusy(false);
     }
-    close();
   };
 
   return (
-    <Sheet visible={visible} onClose={close} title={type === 'task' ? 'New task' : 'New countdown'}>
-      <View style={{ marginBottom: 16 }}>
+    <Sheet visible onClose={close} title={task ? 'Edit task' : type === 'task' ? 'New task' : 'New countdown'}>
+      {!task ? <View style={{ marginBottom: 16 }}>
         <Segmented
           options={[{ key: 'task', label: 'Task / Study block' }, { key: 'countdown', label: 'Exam / Deadline' }]}
           value={type}
           onChange={setType}
         />
-      </View>
-      <Field label="Title" value={title} onChangeText={setTitle} placeholder={type === 'task' ? 'e.g. Revise chapter 5' : 'e.g. Physics midterm'} />
+      </View> : null}
+      <Field accessibilityLabel="Title" label="Title" value={title} onChangeText={setTitle} placeholder={type === 'task' ? 'e.g. Revise chapter 5' : 'e.g. Physics midterm'} />
 
       {type === 'task' ? (
         <View style={{ marginBottom: 14 }}>
@@ -79,17 +96,23 @@ export function AddSheet({ visible, onClose }: { visible: boolean; onClose: () =
         </View>
       )}
 
+      {task ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+          <Chip label="Move to today" icon="today-outline" onPress={() => setWhen((due) => moveTaskToDay(due, 0))} />
+          <Chip label="Move to tomorrow" icon="calendar-outline" onPress={() => setWhen((due) => moveTaskToDay(due, 1))} />
+        </View>
+      ) : null}
       <DateTimeField label={type === 'task' ? 'Date & time' : 'Exam / due date & time'} value={when} onChange={setWhen} />
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
+      {!task?.done ? <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
         <View style={{ flex: 1 }}>
           <Txt w="medium" size={14}>{type === 'task' ? 'Alarm at this time' : 'Remind me 1 hour before'}</Txt>
           <Txt size={12} color={theme.sub}>Rings even when the app is closed</Txt>
         </View>
-        <Switch value={remind} onValueChange={setRemind} trackColor={{ true: theme.primary, false: theme.border }} thumbColor="#fff" />
-      </View>
+        <Switch accessibilityLabel={type === 'task' ? 'Task alarm' : 'Countdown reminder'} value={remind} onValueChange={setRemind} trackColor={{ true: theme.primary, false: theme.border }} thumbColor="#fff" />
+      </View> : null}
 
-      <PrimaryButton label={busy ? 'Saving…' : 'Save'} icon="checkmark" onPress={save} disabled={busy} />
+      <PrimaryButton label={busy ? 'Saving…' : task ? 'Save changes' : 'Save'} icon="checkmark" onPress={save} disabled={busy} />
     </Sheet>
   );
 }
