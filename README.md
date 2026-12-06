@@ -41,12 +41,15 @@ to Today on an Android 11 emulator. The Gradle release variant is signed with
 Expo's test key. Do not use it as a Play Store release; an existing build signed
 with a different key cannot be updated by this APK.
 
-To build on your own machine with JDK 21 and Android SDK tools installed:
+To build locally, use JDK 21 and the Android command-line tools. Prebuild pins
+the published Android SDK 36 and Build Tools 36.0.0 for both local and CI builds.
+This does not change the app's minimum Android version.
 
 ```bash
 npm ci
 python -m pip install numpy==2.3.5
 npm run sounds
+sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
 npx --no-install expo prebuild --platform android --no-install
 cd android
 ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64

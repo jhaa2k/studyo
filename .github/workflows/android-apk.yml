@@ -67,15 +67,15 @@ jobs:
           npm run sounds
       - name: Generate the native Android project
         run: npx --no-install expo prebuild --platform android --no-install
-      - name: Install the Android tools required by React Native
+      - name: Install the pinned Android SDK and React Native NDK
         id: sdk
         shell: bash
         run: |
           set -euo pipefail
           catalog=node_modules/react-native/gradle/libs.versions.toml
           version() { sed -nE 's/^'"$1"' *= *"([^"]+)".*/\1/p' "$catalog"; }
-          compile="$(version compileSdk)"
-          tools="$(version buildTools)"
+          compile="$(sed -n 's/^android.compileSdkVersion=//p' android/gradle.properties)"
+          tools="$(sed -n 's/^android.buildToolsVersion=//p' android/gradle.properties)"
           ndk="$(version ndkVersion)"
           [[ -n "$compile" && -n "$tools" && -n "$ndk" ]]
           printf 'tools=%s\n' "$tools" >> "$GITHUB_OUTPUT"
