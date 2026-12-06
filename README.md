@@ -24,7 +24,7 @@ node --test tests/planner.test.mjs  # Node 22.18+; no npm install needed for the
 ```
 
 ## Stack
-Expo SDK 58 · Expo Router · AsyncStorage · expo-notifications · expo-audio · expo-haptics · expo-clipboard · react-native-svg
+Expo SDK 57 · Expo Router · AsyncStorage · expo-notifications · expo-audio · expo-haptics · expo-clipboard · react-native-svg
 
 ## License
 MIT
@@ -41,7 +41,7 @@ to Today on an Android 11 emulator. The Gradle release variant is signed with
 Expo's test key. Do not use it as a Play Store release; an existing build signed
 with a different key cannot be updated by this APK.
 
-To build locally, use JDK 21 and the Android command-line tools. Prebuild pins
+To build locally, use JDK 21 and the Android command-line tools. Expo SDK 57 and Prebuild pin
 the published Android SDK 36 and Build Tools 36.0.0 for both local and CI builds.
 This does not change the app's minimum Android version.
 

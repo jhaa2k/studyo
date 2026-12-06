@@ -1,6 +1,6 @@
 const { withGradleProperties } = require('expo/config-plugins');
 
-// Keep local Prebuild and CI on a published SDK. The Expo 58 toolchain's
+// Keep local Prebuild and CI on a published SDK. The newer Expo toolchain's
 // default API 37 is not available from the runner's stable SDK repository.
 module.exports = function withStudyoAndroidSdk(config) {
   return withGradleProperties(config, (config) => {
