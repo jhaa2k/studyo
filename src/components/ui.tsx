@@ -147,6 +147,9 @@ export function PrimaryButton({
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         {
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -167,6 +170,8 @@ export function GhostButton({ label, onPress, icon }: { label: string; onPress: 
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       style={({ pressed }) => ({
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12,
         paddingHorizontal: 16, borderRadius: 14, borderWidth: 1.5, borderColor: theme.border, opacity: pressed ? 0.7 : 1,
@@ -235,7 +240,7 @@ export function Sheet({
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: theme.border, marginBottom: 14 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
             <Txt w="bold" size={20} style={{ flex: 1 }}>{title}</Txt>
-            <IconButton icon="close" onPress={onClose} size={34} />
+            <IconButton icon="close" label="Close" onPress={onClose} size={34} />
           </View>
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>{children}</ScrollView>
         </View>

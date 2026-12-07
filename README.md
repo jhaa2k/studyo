@@ -1,13 +1,13 @@
 # Studyo
 
-A creative study & focus planner for college students who also freelance as designers. Built with Expo (React Native) + TypeScript, fully offline.
+An offline planner for study sessions, revision, exams, assignments, and notes. Built with Expo (React Native) + TypeScript, fully offline.
 
 ## Features
 - **Today**: compact progress and next-task cards, unfinished tasks from previous days, expandable future schedule, exam/deadline countdowns, and quick add (tasks with exact-time alarms). Tap the pencil to edit a task, move it to today or tomorrow, or change its reminder
 - **Focus**: Pomodoro / Deep Work / Break / custom timer (timestamp-based, survives app switches), ambient sounds, session log
 - **Notes & Assets**: colour-coded sticky notes, quick-copy links, formula scratchpad
 - **Habits & Stats**: habit streaks with daily reminders, weekly focus-hours chart, settings (theme, notifications, daily goal)
-- Dark / light theme, haptics, local notifications that fire even when the app is closed
+- Dark/light theme, haptics, and device-scheduled reminders
 
 ## Run it
 ```bash
@@ -36,8 +36,8 @@ Extract the ZIP and open `studyo-test.apk` on the phone. The bundle includes
 the app and its audio files; it does not require Expo Go or a Metro server.
 
 The workflow checks TypeScript and planner tests, builds for ARM64 phones and
-x86-64 emulators, verifies the APK and its SHA-256, and checks that Studyo opens
-to Today on an Android 11 emulator. The Gradle release variant is signed with
+x86-64 emulators, verifies the APK and its SHA-256, and checks Today and a scheduled reminder posted while the app is in the background
+on an Android 11 emulator. The Gradle release variant is signed with
 Expo's test key. Do not use it as a Play Store release; an existing build signed
 with a different key cannot be updated by this APK.
 
@@ -57,3 +57,13 @@ cd android
 
 The APK is at `android/app/build/outputs/apk/release/app-release.apk` (relative to
 the repository root).
+
+### Check reminder delivery on your phone
+
+Open **Study space → bell icon → Send test reminder**. After scheduling, press
+Home and check the notification shade after about 12 seconds. Use **Open
+system settings** if the app or Study reminders channel is blocked or silent.
+On Android 12 and newer, exact timing also depends on Studyo being allowed
+under **Special app access → Alarms & reminders**. Without that access Android
+may post the reminder later. Do Not Disturb and device-specific battery settings
+can affect what you hear or see. Avoid force-stopping the app while waiting.

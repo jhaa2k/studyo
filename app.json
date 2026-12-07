@@ -2,7 +2,7 @@
   "expo": {
     "name": "Studyo",
     "slug": "studyo",
-    "version": "1.0.1",
+    "version": "1.1.0",
     "orientation": "portrait",
     "scheme": "studyo",
     "userInterfaceStyle": "automatic",
@@ -17,14 +17,14 @@
         "SCHEDULE_EXACT_ALARM",
         "VIBRATE"
       ],
-      "versionCode": 2
+      "versionCode": 3
     },
     "plugins": [
       "expo-router",
       [
         "expo-notifications",
         {
-          "color": "#3B82F6"
+          "color": "#28765B"
         }
       ],
       "expo-audio",

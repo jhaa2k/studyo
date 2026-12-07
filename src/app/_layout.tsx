@@ -7,12 +7,12 @@ import {
 } from '@expo-google-fonts/poppins';
 import { AppProvider, useApp } from '../context/AppContext';
 import { TimerProvider } from '../context/TimerContext';
-import { setupNotifications } from '../lib/notifications';
+import { prepareNotifications } from '../lib/notifications';
 
 function Shell() {
   const { theme, isDark, ready } = useApp();
   useEffect(() => {
-    setupNotifications();
+    prepareNotifications().catch(() => {});
   }, []);
   if (!ready) {
     return (
@@ -30,8 +30,8 @@ function Shell() {
 }
 
 export default function RootLayout() {
-  const [loaded] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });
-  if (!loaded) return <View style={{ flex: 1, backgroundColor: '#0F1115' }} />;
+  const [loaded, fontError] = useFonts({ Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold });
+  if (!loaded && !fontError) return <View style={{ flex: 1, backgroundColor: '#0F1115' }} />;
   return (
     <AppProvider>
       <Shell />

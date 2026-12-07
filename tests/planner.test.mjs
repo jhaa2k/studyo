@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildTodayPlan, upcomingCountdowns } from '../src/lib/planner.ts';
 import { applyTaskEdit, moveTaskToDay } from '../src/lib/taskEdit.ts';
+import { createSeed } from '../src/lib/seed.ts';
 
 const date = (day, hour = 0, min = 0) => new Date(2026, 5, day, hour, min);
 const task = (id, date, done = false) => ({
@@ -131,4 +132,13 @@ test('rescheduling to tomorrow preserves local time across a month boundary', ()
   assert.equal(+moveTaskToDay(due, 1, now), +new Date(2026, 1, 1, 16, 42));
   assert.equal(+moveTaskToDay(due, 0, now), +new Date(2026, 0, 31, 16, 42));
   assert.equal(due.getDate(), 18);
+});
+
+test('fresh study space has no fake tasks, grades, or study time', () => {
+  const starter = createSeed();
+  assert.deepEqual(starter.tasks, []);
+  assert.deepEqual(starter.countdowns, []);
+  assert.deepEqual(starter.sessions, []);
+  assert.deepEqual(starter.notes, []);
+  assert.equal(starter.settings.dailyGoalMinutes, 60);
 });

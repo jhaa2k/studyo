@@ -1,15 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { useFocusEffect } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { Card, Field, GhostButton, Header, PrimaryButton, Screen, SectionTitle, Segmented, Sheet, Stepper, Txt } from '../../components/ui';
 import { DateTimeField } from '../../components/DateTimeField';
 import { Habit, ThemeMode } from '../../lib/types';
 import { calcStreak, dateFromHM, dayKey, daysAgo, fmtHM, hm } from '../../lib/time';
 import { habitIcons } from '../../theme/theme';
-import { ensurePermission, hasPermission, scheduleAt } from '../../lib/notifications';
+import { ReminderPanel } from '../../components/ReminderPanel';
 
 export default function Habits() {
   const { theme, data, toggleHabit, addHabit, deleteHabit, setHabitReminder, updateSettings } = useApp();
@@ -20,14 +19,6 @@ export default function Habits() {
   const [newIcon, setNewIcon] = useState(habitIcons[0]);
   const [remFor, setRemFor] = useState<Habit | null>(null);
   const [remTime, setRemTime] = useState(new Date());
-  const [allowed, setAllowed] = useState(false);
-
-  const refreshPerm = useCallback(() => {
-    hasPermission().then(setAllowed);
-  }, []);
-  useFocusEffect(refreshPerm);
-  useEffect(refreshPerm, [refreshPerm]);
-
   // ---- weekly chart
   const days = Array.from({ length: 7 }, (_, i) => daysAgo(6 - i));
   const hours = days.map(
@@ -46,14 +37,13 @@ export default function Habits() {
   const saveReminder = async (clear: boolean) => {
     if (!remFor) return;
     const ok = await setHabitReminder(remFor.id, clear ? null : hm(remTime));
-    if (!ok) Alert.alert('Notifications are off', 'Allow notifications to get daily habit nudges.');
-    refreshPerm();
+    if (!ok) Alert.alert('Reminder not scheduled', 'Check the notification settings below.');
     setRemFor(null);
   };
 
   const saveHabit = () => {
     if (!newTitle.trim()) {
-      Alert.alert('Add a name', 'e.g. "Stretch 5m"');
+      Alert.alert('Add a name', 'e.g. "Review flashcards"');
       return;
     }
     addHabit(newTitle.trim(), newIcon);
@@ -67,17 +57,11 @@ export default function Habits() {
       { text: 'Delete', style: 'destructive', onPress: () => deleteHabit(h.id) },
     ]);
 
-  const sendTest = async () => {
-    const id = await scheduleAt('Studyo test alert', 'Alerts are working 🎉', new Date(Date.now() + 5000), 'reminders');
-    refreshPerm();
-    Alert.alert(id ? 'Test alert in 5 seconds' : 'Could not schedule', id ? 'Lock your screen or switch apps to see it.' : 'Please allow notifications for Studyo in system settings.');
-  };
-
   const doneToday = data.habits.filter((h) => h.completedDates.includes(today)).length;
 
   return (
     <Screen>
-      <Header title="Habits & Stats" subtitle={`${doneToday} of ${data.habits.length} done today`} />
+      <Header title="Study progress" subtitle={`${doneToday} of ${data.habits.length} done today`} />
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {data.habits.map((h) => {
@@ -163,23 +147,7 @@ export default function Habits() {
           />
         </View>
 
-        <View>
-          <Txt w="medium" size={13} color={theme.sub} style={{ marginBottom: 8 }}>Notifications</Txt>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <Ionicons name={allowed ? 'checkmark-circle' : 'alert-circle'} size={20} color={allowed ? theme.success : theme.warn} />
-            <Txt size={14} style={{ flex: 1 }}>{allowed ? 'Alarms & reminders are enabled' : 'Alerts are turned off'}</Txt>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            {!allowed ? (
-              <View style={{ flex: 1 }}>
-                <PrimaryButton label="Enable" icon="notifications" onPress={async () => { await ensurePermission(); refreshPerm(); }} />
-              </View>
-            ) : null}
-            <View style={{ flex: 1 }}>
-              <GhostButton label="Test alert (5s)" icon="alarm-outline" onPress={sendTest} />
-            </View>
-          </View>
-        </View>
+        <ReminderPanel />
 
         <View>
           <Txt w="medium" size={13} color={theme.sub} style={{ marginBottom: 8 }}>Daily focus goal</Txt>
@@ -190,7 +158,7 @@ export default function Habits() {
       </Card>
 
       <Sheet visible={newOpen} onClose={() => setNewOpen(false)} title="New habit">
-        <Field label="Name" value={newTitle} onChangeText={setNewTitle} placeholder="e.g. Stretch 5m" maxLength={24} />
+        <Field label="Name" value={newTitle} onChangeText={setNewTitle} placeholder="e.g. Review flashcards" maxLength={24} />
         <Txt w="medium" size={12} color={theme.sub} style={{ marginBottom: 8 }}>Icon</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 }}>
           {habitIcons.map((ic) => (

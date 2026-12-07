@@ -1,6 +1,8 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+type Channel = 'reminders' | 'timer' | 'habits';
+
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -10,57 +12,91 @@ Notifications.setNotificationHandler({
   }),
 });
 
+let channelsReady: Promise<void> | undefined;
+
+export async function prepareNotifications(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  if (!channelsReady) {
+    channelsReady = (async () => {
+      const base = {
+        importance: Notifications.AndroidImportance.HIGH,
+        vibrationPattern: [0, 250, 180, 250],
+        enableVibrate: true,
+        lightColor: '#28765B',
+        sound: 'default',
+        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
+      };
+      await Notifications.setNotificationChannelAsync('reminders', { ...base, name: 'Study reminders' });
+      await Notifications.setNotificationChannelAsync('timer', { ...base, name: 'Focus timer' });
+      await Notifications.setNotificationChannelAsync('habits', { ...base, name: 'Study habits' });
+    })().catch((error) => {
+      channelsReady = undefined;
+      throw error;
+    });
+  }
+  await channelsReady;
+}
+
 export async function hasPermission(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
   try {
     const p = await Notifications.getPermissionsAsync();
-    return p.granted;
+    return p.granted || p.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL;
   } catch {
     return false;
   }
 }
 
 export async function ensurePermission(): Promise<boolean> {
+  if (Platform.OS === 'web') return false;
   try {
+    // Android needs a notification channel before asking for permission.
+    await prepareNotifications();
+    if (await hasPermission()) return true;
     const current = await Notifications.getPermissionsAsync();
-    if (current.granted) return true;
     if (!current.canAskAgain) return false;
-    const next = await Notifications.requestPermissionsAsync();
-    return next.granted;
+    await Notifications.requestPermissionsAsync();
+    return hasPermission();
   } catch {
     return false;
   }
 }
 
-export async function setupNotifications(): Promise<boolean> {
+export type ReminderStatus = 'ready' | 'muted' | 'blocked' | 'unsupported' | 'unavailable';
+
+export async function reminderStatus(channelId: Channel = 'reminders'): Promise<ReminderStatus> {
+  if (Platform.OS === 'web') return 'unsupported';
   try {
-    if (Platform.OS === 'android') {
-      const base = {
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#3B82F6',
-        sound: 'default',
-        lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-      };
-      await Notifications.setNotificationChannelAsync('reminders', { name: 'Task alarms & reminders', ...base });
-      await Notifications.setNotificationChannelAsync('timer', { name: 'Focus timer', ...base });
-      await Notifications.setNotificationChannelAsync('habits', { name: 'Habit nudges', ...base, importance: Notifications.AndroidImportance.HIGH });
-    }
+    await prepareNotifications();
+    if (!(await hasPermission())) return 'blocked';
+    if (Platform.OS !== 'android') return 'ready';
+    const channel = await Notifications.getNotificationChannelAsync(channelId);
+    if (!channel) return 'unavailable';
+    if (channel.importance === Notifications.AndroidImportance.NONE) return 'blocked';
+    if (!channel.sound || channel.importance < Notifications.AndroidImportance.DEFAULT) return 'muted';
+    return 'ready';
   } catch {
-    // channels are Android-only; ignore failures elsewhere
+    return 'unavailable';
   }
-  return ensurePermission();
 }
 
-/** Schedules a one-off alert at an exact date. Returns the notification id, or null if it couldn't be scheduled. */
+async function canPost(channel: Channel, prompt = true) {
+  if (prompt && !(await ensurePermission())) return false;
+  const status = await reminderStatus(channel);
+  return status === 'ready' || status === 'muted';
+}
+
+/** An alert requests the selected time; system settings may delay or silence it. */
 export async function scheduleAt(
   title: string,
   body: string,
   date: Date,
-  channelId: 'reminders' | 'timer' | 'habits' = 'reminders'
+  channelId: Channel = 'reminders',
+  prompt = true
 ): Promise<string | null> {
   try {
+    if (!(date.getTime() > Date.now() + 2000) || !(await canPost(channelId, prompt))) return null;
     if (date.getTime() <= Date.now() + 2000) return null;
-    if (!(await ensurePermission())) return null;
     return await Notifications.scheduleNotificationAsync({
       content: { title, body, sound: true },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, channelId },
@@ -70,14 +106,9 @@ export async function scheduleAt(
   }
 }
 
-export async function scheduleDaily(
-  title: string,
-  body: string,
-  hour: number,
-  minute: number
-): Promise<string | null> {
+export async function scheduleDaily(title: string, body: string, hour: number, minute: number): Promise<string | null> {
   try {
-    if (!(await ensurePermission())) return null;
+    if (!(await canPost('habits'))) return null;
     return await Notifications.scheduleNotificationAsync({
       content: { title, body, sound: true },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: 'habits' },
@@ -92,6 +123,6 @@ export async function cancelNotification(id: string | null | undefined) {
   try {
     await Notifications.cancelScheduledNotificationAsync(id);
   } catch {
-    // already fired or cancelled
+    // Already fired or cancelled.
   }
 }

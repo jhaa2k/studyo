@@ -73,7 +73,7 @@ export function AddSheet({ onClose, task }: { onClose: () => void; task?: Task }
     <Sheet visible onClose={close} title={task ? 'Edit task' : type === 'task' ? 'New task' : 'New countdown'}>
       {!task ? <View style={{ marginBottom: 16 }}>
         <Segmented
-          options={[{ key: 'task', label: 'Task / Study block' }, { key: 'countdown', label: 'Exam / Deadline' }]}
+          options={[{ key: 'task', label: 'Study task' }, { key: 'countdown', label: 'Exam / Assignment' }]}
           value={type}
           onChange={setType}
         />
@@ -84,7 +84,7 @@ export function AddSheet({ onClose, task }: { onClose: () => void; task?: Task }
         <View style={{ marginBottom: 14 }}>
           <Txt w="medium" size={12} color={theme.sub} style={{ marginBottom: 8 }}>Category</Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {(Object.keys(categoryMeta) as Category[]).map((c) => (
+            {(['study', 'revision', 'exam', ...(category === 'design' ? ['design'] : [])] as Category[]).map((c) => (
               <Chip key={c} label={categoryMeta[c].label} icon={categoryMeta[c].icon} color={categoryMeta[c].color} active={category === c} onPress={() => setCategory(c)} />
             ))}
           </View>
@@ -92,7 +92,7 @@ export function AddSheet({ onClose, task }: { onClose: () => void; task?: Task }
       ) : (
         <View style={{ marginBottom: 14, flexDirection: 'row', gap: 8 }}>
           <Chip label="Exam" icon="school" color="#F59E0B" active={cKind === 'exam'} onPress={() => setCKind('exam')} />
-          <Chip label="Client deadline" icon="briefcase" color="#A855F7" active={cKind === 'deadline'} onPress={() => setCKind('deadline')} />
+          <Chip label="Assignment" icon="document-text" color="#A855F7" active={cKind === 'deadline'} onPress={() => setCKind('deadline')} />
         </View>
       )}
 
@@ -107,7 +107,7 @@ export function AddSheet({ onClose, task }: { onClose: () => void; task?: Task }
       {!task?.done ? <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 20 }}>
         <View style={{ flex: 1 }}>
           <Txt w="medium" size={14}>{type === 'task' ? 'Alarm at this time' : 'Remind me 1 hour before'}</Txt>
-          <Txt size={12} color={theme.sub}>Rings even when the app is closed</Txt>
+          <Txt size={12} color={theme.sub}>Delivery depends on phone notification settings</Txt>
         </View>
         <Switch accessibilityLabel={type === 'task' ? 'Task alarm' : 'Countdown reminder'} value={remind} onValueChange={setRemind} trackColor={{ true: theme.primary, false: theme.border }} thumbColor="#fff" />
       </View> : null}

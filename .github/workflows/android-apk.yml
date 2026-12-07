@@ -131,7 +131,7 @@ jobs:
           retention-days: 30
 
   android-11:
-    name: Install and launch on Android 11
+    name: Launch and verify background reminder on Android 11
     needs: apk
     runs-on: ubuntu-24.04
     timeout-minutes: 18
@@ -162,4 +162,4 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: bash scripts/smoke-android.sh out/studyo-test.apk
+          script: bash scripts/smoke-android.sh out/studyo-test.apk && python3 scripts/smoke-study-reminder.py

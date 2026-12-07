@@ -96,7 +96,7 @@ export default function Notes() {
 
   return (
     <Screen fab={<Fab onPress={() => setSheet(true)} />}>
-      <Header title="Notes & Assets" subtitle="Tap a card to copy it" />
+      <Header title="Study notes" subtitle="Keep revision notes, links and formulas together" />
 
       <Segmented
         options={[
@@ -115,7 +115,7 @@ export default function Notes() {
               multiline
               value={data.settings.scratchpad}
               onChangeText={(t) => updateSettings({ scratchpad: t })}
-              placeholder="Jot formulas, quick maths, hex codes…"
+              placeholder="Jot formulas, definitions or key facts…"
               placeholderTextColor={theme.sub}
               style={{ fontFamily: fonts.medium, fontSize: 15, color: theme.text, minHeight: 110, padding: 16, textAlignVertical: 'top' }}
             />
@@ -135,7 +135,7 @@ export default function Notes() {
         </>
       ) : null}
 
-      <SectionTitle>{filter === 'all' ? 'Everything' : filter === 'note' ? 'Sticky notes' : filter === 'link' ? 'Quick links' : 'Saved formulas'}</SectionTitle>
+      <SectionTitle>{filter === 'all' ? 'Everything' : filter === 'note' ? 'Sticky notes' : filter === 'link' ? 'Study links' : 'Saved formulas'}</SectionTitle>
       {items.length === 0 ? (
         <Card><Txt size={13} color={theme.sub}>Nothing here yet. Tap + to capture something.</Txt></Card>
       ) : (
@@ -151,7 +151,7 @@ export default function Notes() {
           <Chip label="Link" icon="link" active={kind === 'link'} onPress={() => setKind('link')} />
           <Chip label="Formula" icon="calculator" active={kind === 'formula'} onPress={() => setKind('formula')} />
         </View>
-        <Field label="Title" value={title} onChangeText={setTitle} placeholder={kind === 'link' ? 'e.g. Font pairing tool' : kind === 'formula' ? 'e.g. Ohm\'s law' : 'e.g. Lecture takeaway'} />
+        <Field label="Title" value={title} onChangeText={setTitle} placeholder={kind === 'link' ? 'e.g. Lecture slides' : kind === 'formula' ? 'e.g. Ohm\'s law' : 'e.g. Lecture takeaway'} />
         <Field
           label={kind === 'link' ? 'URL' : kind === 'formula' ? 'Formula' : 'Note'}
           value={body}

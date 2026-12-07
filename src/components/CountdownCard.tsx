@@ -34,9 +34,9 @@ export function CountdownCard({
   const inner = (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-        <Ionicons name={isExam ? 'school' : 'briefcase'} size={16} color={hero ? '#fff' : accent} />
+        <Ionicons name={isExam ? 'school' : 'document-text'} size={16} color={hero ? '#fff' : accent} />
         <Txt w="medium" size={12} color={hero ? 'rgba(255,255,255,0.85)' : accent}>
-          {isExam ? 'EXAM' : 'CLIENT DEADLINE'}
+          {isExam ? 'EXAM' : 'ASSIGNMENT'}
         </Txt>
       </View>
       <Txt w="semibold" size={hero ? 18 : 15} color={hero ? '#fff' : theme.text} numberOfLines={2}>{item.title}</Txt>
@@ -58,7 +58,7 @@ export function CountdownCard({
   if (hero) {
     return (
       <Pressable onLongPress={onLongPress}>
-        <LinearGradient colors={['#3B82F6', '#A855F7']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 18 }}>
+        <LinearGradient colors={['#194E3E', '#28694F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 18 }}>
           {inner}
         </LinearGradient>
       </Pressable>

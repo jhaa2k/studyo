@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
-export type Category = 'study' | 'exam' | 'design';
+export type Category = 'study' | 'revision' | 'exam' | 'design';
 export type NoteKind = 'note' | 'link' | 'formula';
 export type ThemeMode = 'system' | 'light' | 'dark';
 

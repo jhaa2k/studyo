@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from 'expo-router';
 import { useApp } from '../../context/AppContext';
@@ -32,6 +32,9 @@ export default function Focus() {
   const [manualMin, setManualMin] = useState(25);
 
   const running = tm.status === 'running';
+  const { width } = useWindowDimensions();
+  const ringSize = Math.min(running ? 272 : 238, width - 64);
+  const [soundsOpen, setSoundsOpen] = useState(false);
 
   useEffect(() => {
     // distraction-free: hide the tab bar while the timer is running
@@ -63,7 +66,7 @@ export default function Focus() {
 
   return (
     <Screen>
-      <Header title="Focus" subtitle={running ? 'Distraction-free mode' : 'Timer & ambient sound'} />
+      <Header title="Focus" subtitle={running ? 'Distraction-free study' : 'One subject at a time'} />
 
       {!running ? (
         <>
@@ -105,19 +108,21 @@ export default function Focus() {
       )}
 
       <View style={{ alignItems: 'center', marginVertical: running ? 24 : 10 }}>
-        <ProgressRing size={running ? 300 : 260} stroke={running ? 16 : 14} progress={tm.progress} track={theme.cardAlt} gid="timerRing">
-          <Txt w="bold" size={running ? 64 : 56} style={{ letterSpacing: 1 }}>{fmtClock(tm.remaining)}</Txt>
+        <ProgressRing size={ringSize} stroke={running ? 16 : 14} progress={tm.progress} track={theme.cardAlt} gid="timerRing">
+          <Txt w="bold" size={ringSize < 235 ? 46 : 54} style={{ letterSpacing: 1 }}>{fmtClock(tm.remaining)}</Txt>
           <Txt size={14} color={theme.sub}>{statusText}</Txt>
         </ProgressRing>
       </View>
 
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20, marginVertical: 16 }}>
-        <IconButton icon="refresh" size={52} onPress={tm.reset} />
+        <IconButton icon="refresh" label="Reset timer" size={52} onPress={tm.reset} />
         <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={running ? 'Pause timer' : tm.status === 'paused' ? 'Resume timer' : 'Start study timer'}
           onPress={running ? tm.pause : tm.start}
           style={({ pressed }) => ({
             width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: running ? theme.accent : theme.primary, transform: [{ scale: pressed ? 0.95 : 1 }],
+            backgroundColor: theme.primary, transform: [{ scale: pressed ? 0.95 : 1 }],
             shadowColor: running ? theme.accent : theme.primary, shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8,
           })}
         >
@@ -126,8 +131,8 @@ export default function Focus() {
         <View style={{ width: 52 }} />
       </View>
 
-      <SectionTitle>Ambient mixer</SectionTitle>
-      <Card style={{ gap: 14 }}>
+      <GhostButton label={soundsOpen ? "Hide study sounds" : "Study sounds"} icon="headset-outline" onPress={() => setSoundsOpen((open) => !open)} />
+      {soundsOpen ? <Card style={{ gap: 14, marginTop: 10 }}>
         {ambientRows.map((r) => (
           <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Pressable
@@ -146,7 +151,7 @@ export default function Focus() {
             <Volume value={tm.ambient[r.key].vol} onChange={(v) => tm.setVolume(r.key, v)} />
           </View>
         ))}
-      </Card>
+      </Card> : null}
 
       {!running ? (
         <>

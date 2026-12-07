@@ -20,7 +20,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle,
-        tabBarActiveTintColor: theme.primary,
+        tabBarActiveTintColor: theme.accent,
         tabBarInactiveTintColor: theme.sub,
         tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11 },
       }}
@@ -28,7 +28,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Today', tabBarIcon: icon('today', 'today-outline') }} />
       <Tabs.Screen name="focus" options={{ title: 'Focus', tabBarIcon: icon('timer', 'timer-outline') }} />
       <Tabs.Screen name="notes" options={{ title: 'Notes', tabBarIcon: icon('bookmarks', 'bookmarks-outline') }} />
-      <Tabs.Screen name="habits" options={{ title: 'Habits', tabBarIcon: icon('stats-chart', 'stats-chart-outline') }} />
+      <Tabs.Screen name="habits" options={{ title: 'Progress', tabBarIcon: icon('stats-chart', 'stats-chart-outline') }} />
     </Tabs>
   );
 }

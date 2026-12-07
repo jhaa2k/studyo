@@ -77,6 +77,7 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
   stateRef.current = state;
   const notifRef = useRef<string | null>(null);
   const finishingRef = useRef(false);
+  const alarmGeneration = useRef(0);
   const players = useRef<{ brown?: AudioPlayer; rain?: AudioPlayer; chime?: AudioPlayer }>({});
 
   const remaining =
@@ -176,12 +177,12 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     if (finishingRef.current) return;
     finishingRef.current = true;
     const s = stateRef.current;
-    const nid = notifRef.current;
+    const hasAlarm = !!notifRef.current;
+    alarmGeneration.current++;
     notifRef.current = null;
     setState((prev) => ({ ...prev, status: 'idle', endAt: null, remainingSec: prev.totalSec }));
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    playChime();
-    await cancelNotification(nid);
+    if (!hasAlarm && AppState.currentState === 'active') void playChime();
     if (s.kind === 'focus') logSession(s.label.trim() || 'Focus session', Math.max(1, Math.round(s.totalSec / 60)));
   }, [logSession, playChime]);
 
@@ -196,16 +197,29 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     const dur = s.status === 'paused' ? s.remainingSec : s.totalSec;
     const endAt = Date.now() + dur * 1000;
-    await cancelNotification(notifRef.current);
-    notifRef.current = await scheduleAt(
-      s.kind === 'focus' ? 'Focus session complete ⏰' : 'Break is over ⏰',
-      s.kind === 'focus' ? `${s.label.trim() || 'Nice work'} — take a breather.` : 'Ready for the next round?',
-      new Date(endAt),
-      'timer'
-    );
+    const generation = ++alarmGeneration.current;
+    const previousId = notifRef.current;
+    notifRef.current = null;
     finishingRef.current = false;
     setNow(Date.now());
     setState((prev) => ({ ...prev, status: 'running', endAt, remainingSec: dur }));
+
+    await cancelNotification(previousId);
+    if (generation !== alarmGeneration.current) return;
+    const id = await scheduleAt(
+      s.kind === 'focus' ? 'Study session complete' : 'Break is over',
+      s.kind === 'focus' ? `${s.label.trim() || 'Nice work'}. Take a short break.` : 'Ready for the next study block?',
+      new Date(endAt),
+      'timer',
+      false
+    );
+    if (generation !== alarmGeneration.current) {
+      await cancelNotification(id);
+      return;
+    }
+    notifRef.current = id;
+    // Persist the notification ID once scheduling completes, even if the timer state is unchanged.
+    setState((prev) => prev.endAt === endAt ? { ...prev } : prev);
   }, []);
 
   const pause = useCallback(async () => {
@@ -213,17 +227,21 @@ export function TimerProvider({ children }: { children: React.ReactNode }) {
     if (s.status !== 'running' || !s.endAt) return;
     Haptics.selectionAsync().catch(() => {});
     const rem = Math.max(1, Math.ceil((s.endAt - Date.now()) / 1000));
-    await cancelNotification(notifRef.current);
+    alarmGeneration.current++;
+    const id = notifRef.current;
     notifRef.current = null;
     setState((prev) => ({ ...prev, status: 'paused', endAt: null, remainingSec: rem }));
+    await cancelNotification(id);
   }, []);
 
   const reset = useCallback(async () => {
     Haptics.selectionAsync().catch(() => {});
-    await cancelNotification(notifRef.current);
+    alarmGeneration.current++;
+    const id = notifRef.current;
     notifRef.current = null;
     finishingRef.current = false;
     setState((prev) => ({ ...prev, status: 'idle', endAt: null, remainingSec: prev.totalSec }));
+    await cancelNotification(id);
   }, []);
 
   const selectPreset = useCallback((id: string) => {
