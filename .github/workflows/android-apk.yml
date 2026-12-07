@@ -53,6 +53,11 @@ jobs:
         with:
           python-version: '3.12'
       - uses: actions/setup-java@v4
+        id: jdk17
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
@@ -61,6 +66,33 @@ jobs:
           packages: platform-tools
       - uses: gradle/actions/setup-gradle@v4
       - run: npm ci
+      - name: Use the provisioned JDKs for React Native's Gradle toolchains
+        shell: bash
+        env:
+          STUDYO_JDK17_HOME: ${{ steps.jdk17.outputs.path }}
+        run: |
+          set -euo pipefail
+          test -x "$STUDYO_JDK17_HOME/bin/java"
+          "$STUDYO_JDK17_HOME/bin/java" -version
+          java -version
+          home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$home"
+          printf '\norg.gradle.java.installations.paths=%s,%s\norg.gradle.java.installations.auto-download=false\n' \
+            "$STUDYO_JDK17_HOME" "$JAVA_HOME" >> "$home/gradle.properties"
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          # RN 0.86's settings plugin only uses Foojay to download missing JDKs.
+          # All required JDKs are already installed in CI; no portal download is needed.
+          settings = Path('node_modules/@react-native/gradle-plugin/settings.gradle.kts')
+          content, count = re.subn(
+              r'^\s*plugins\s*\{\s*id\("org\.gradle\.toolchains\.foojay-resolver-convention"\)\.version\("1\.0\.0"\)\s*\}\s*$',
+              '', settings.read_text(), flags=re.MULTILINE,
+          )
+          if count != 1 or 'foojay-resolver-convention' in content:
+              raise SystemExit('Unexpected React Native toolchain setup; review the CI configuration.')
+          settings.write_text(content)
+          PY
       - name: Generate ambient audio
         run: |
           python -m pip install numpy==2.3.5
