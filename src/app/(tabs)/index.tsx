@@ -15,10 +15,11 @@ import { useNow } from '../../lib/hooks';
 import { dayKey, fmtDate, fmtTime } from '../../lib/time';
 import { buildTodayPlan, upcomingCountdowns } from '../../lib/planner';
 import type { Task } from '../../lib/types';
+import { paperStyle } from '../../theme/pastels';
 import { categoryMeta } from '../../theme/theme';
 
 export default function Today() {
-  const { data, theme, toggleTask, deleteTask, deleteCountdown } = useApp();
+  const { data, theme, isDark, toggleTask, deleteTask, deleteCountdown } = useApp();
   const now = useNow(15000);
   const router = useRouter();
   const timer = useTimer();
@@ -35,6 +36,8 @@ export default function Today() {
   const hero = countdowns[0];
   const rest = countdowns.slice(1);
   const date = new Date(now);
+  const mint = paperStyle('mint', isDark, true);
+  const sky = paperStyle('sky', isDark);
   const todayKey = dayKey(date);
   const studyMinutes = data.sessions
     .filter((session) => dayKey(new Date(session.endedAt)) === todayKey)
@@ -66,20 +69,20 @@ export default function Today() {
         <IconButton icon="notifications-outline" label="Study reminders" size={48} onPress={() => setReminderOpen(true)} />
       } />
 
-      <Card style={{ backgroundColor: '#183E33', borderColor: '#2C5849', overflow: 'hidden', padding: 18, gap: 10 }}>
-        <View pointerEvents="none" accessible={false} style={{ position: 'absolute', right: -56, top: -62, width: 180, height: 180, borderWidth: 20, borderRadius: 90, borderColor: '#245143' }} />
-        <Txt w="semibold" size={12} color="#ACDFC2" style={{ letterSpacing: 1.2 }}>
+      <Card tone="mint" prominent style={{ overflow: 'hidden', padding: 18, gap: 10 }}>
+        <View pointerEvents="none" accessible={false} style={{ position: 'absolute', right: -56, top: -62, width: 180, height: 180, borderWidth: 20, borderRadius: 90, borderColor: mint.border }} />
+        <Txt w="semibold" size={12} color={mint.accent} style={{ letterSpacing: 1.2 }}>
           {next ? 'NEXT STUDY TASK' : 'FOCUS BLOCK'}
         </Txt>
-        <Txt w="bold" size={22} color="#FFFFFF">{next?.title ?? 'Make time to study'}</Txt>
-        <Txt size={13} color="#D3E8DB">
+        <Txt w="bold" size={22} color={mint.ink}>{next?.title ?? 'Make time to study'}</Txt>
+        <Txt size={13} color={mint.accent}>
           {next ? `${categoryMeta[next.category].label} · ${Date.parse(next.dueAt) <= now ? 'Due earlier' : fmtTime(new Date(next.dueAt))}` : 'Pick one topic and give it your full attention.'}
         </Txt>
-        <PrimaryButton label={timer.status === 'idle' ? 'Open focus timer' : 'Back to focus timer'} icon="timer-outline" color="#23654F" onPress={openFocus} />
+        <PrimaryButton label={timer.status === 'idle' ? 'Open focus timer' : 'Back to focus timer'} icon="timer-outline" color={mint.action} onPress={openFocus} />
       </Card>
 
-      <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 }}>
-        <ProgressRing size={68} stroke={7} progress={progress} track={theme.cardAlt} gid="todayRing">
+      <Card tone="sky" style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 12 }}>
+        <ProgressRing size={68} stroke={7} progress={progress} track={sky.border} colors={[sky.accent, paperStyle('lilac', isDark).accent]} gid="todayRing">
           <Txt w="bold" size={18}>{Math.round(progress * 100)}%</Txt>
         </ProgressRing>
         <View style={{ flex: 1, gap: 2 }}>
@@ -91,7 +94,7 @@ export default function Today() {
 
       <SectionTitle>Today&apos;s schedule</SectionTitle>
       {todays.length === 0 ? (
-        <Card style={{ gap: 12 }}>
+        <Card tone="lemon" style={{ gap: 12 }}>
           <Txt color={theme.sub} size={13}>Plan your first study block, revision session or exam prep task.</Txt>
           <GhostButton label="Add a task" icon="add" onPress={() => setSheet('new')} />
         </Card>

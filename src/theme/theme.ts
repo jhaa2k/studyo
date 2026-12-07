@@ -1,4 +1,6 @@
 import { Category, IconName } from '../lib/types';
+import type { PaperTone } from './pastels';
+export { noteColors } from './pastels';
 
 export const palette = {
   dark: {
@@ -38,14 +40,12 @@ export const fonts = {
   bold: 'Poppins_700Bold',
 } as const;
 
-export const categoryMeta: Record<Category, { label: string; color: string; icon: IconName }> = {
-  study: { label: 'Study', color: '#3B82F6', icon: 'book' },
-  exam: { label: 'Exam Prep', color: '#F59E0B', icon: 'flame' },
-  revision: { label: 'Revision', color: '#378067', icon: 'refresh-circle' },
-  design: { label: 'Other', color: '#7864A5', icon: 'archive-outline' },
+export const categoryMeta: Record<Category, { label: string; color: string; icon: IconName; tone: PaperTone }> = {
+  study: { label: 'Study', color: '#3A6290', icon: 'book', tone: 'sky' },
+  exam: { label: 'Exam Prep', color: '#81601F', icon: 'school', tone: 'lemon' },
+  revision: { label: 'Revision', color: '#377156', icon: 'refresh-circle', tone: 'mint' },
+  design: { label: 'Other', color: '#70598F', icon: 'archive-outline', tone: 'lilac' },
 };
-
-export const noteColors = ['#FDE68A', '#BFDBFE', '#DDD6FE', '#BBF7D0', '#FBCFE8', '#FED7AA'];
 
 export const habitIcons: IconName[] = [
   'book', 'water', 'phone-portrait', 'brush', 'barbell', 'moon', 'walk', 'leaf',

@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { fonts } from '../theme/theme';
+import { paperStyle, type PaperTone } from '../theme/pastels';
 import { IconName } from '../lib/types';
 
 type Weight = keyof typeof fonts;
@@ -23,10 +24,14 @@ export function Txt({
   );
 }
 
-export function Card({ style, children, ...rest }: ViewProps & { style?: StyleProp<ViewStyle> }) {
-  const { theme } = useApp();
+export function Card({ style, children, tone, prominent, ...rest }: ViewProps & { style?: StyleProp<ViewStyle>; tone?: PaperTone; prominent?: boolean }) {
+  const { theme, isDark } = useApp();
+  const tint = tone ? paperStyle(tone, isDark, prominent) : undefined;
   return (
-    <View {...rest} style={[{ backgroundColor: theme.card, borderRadius: 22, padding: 16, borderWidth: 1, borderColor: theme.border }, style]}>
+    <View {...rest} style={[{
+      backgroundColor: tint?.surface ?? theme.card, borderRadius: 22, padding: 16,
+      borderWidth: 1, borderColor: tint?.border ?? theme.border,
+    }, style]}>
       {children}
     </View>
   );

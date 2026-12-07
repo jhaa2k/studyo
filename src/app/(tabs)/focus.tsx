@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from 'expo-router';
 import { useApp } from '../../context/AppContext';
 import { AmbientKey, PRESETS, useTimer } from '../../context/TimerContext';
+import { paperStyle } from '../../theme/pastels';
 import { useTabBarStyle } from '../../theme/useTabBarStyle';
 import { Card, Chip, Field, GhostButton, Header, IconButton, PrimaryButton, Screen, SectionTitle, Sheet, Stepper, Txt } from '../../components/ui';
 import { ProgressRing } from '../../components/ProgressRing';
@@ -23,7 +24,7 @@ function Volume({ value, onChange }: { value: number; onChange: (v: number) => v
 }
 
 export default function Focus() {
-  const { theme, data, logSession } = useApp();
+  const { theme, isDark, data, logSession } = useApp();
   const tm = useTimer();
   const navigation = useNavigation();
   const tabBarStyle = useTabBarStyle();
@@ -33,6 +34,7 @@ export default function Focus() {
 
   const running = tm.status === 'running';
   const { width } = useWindowDimensions();
+  const focusPaper = paperStyle('lilac', isDark, true);
   const ringSize = Math.min(running ? 272 : 238, width - 64);
   const [soundsOpen, setSoundsOpen] = useState(false);
 
@@ -107,12 +109,12 @@ export default function Focus() {
         </Txt>
       )}
 
-      <View style={{ alignItems: 'center', marginVertical: running ? 24 : 10 }}>
-        <ProgressRing size={ringSize} stroke={running ? 16 : 14} progress={tm.progress} track={theme.cardAlt} gid="timerRing">
+      <Card tone="lilac" prominent style={{ alignItems: 'center', marginVertical: running ? 18 : 10, paddingVertical: 18 }}>
+        <ProgressRing size={ringSize} stroke={running ? 16 : 14} progress={tm.progress} track={focusPaper.border} colors={[focusPaper.accent, paperStyle('sky', isDark).accent]} gid="timerRing">
           <Txt w="bold" size={ringSize < 235 ? 46 : 54} style={{ letterSpacing: 1 }}>{fmtClock(tm.remaining)}</Txt>
-          <Txt size={14} color={theme.sub}>{statusText}</Txt>
+          <Txt size={14} color={focusPaper.accent}>{statusText}</Txt>
         </ProgressRing>
-      </View>
+      </Card>
 
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 20, marginVertical: 16 }}>
         <IconButton icon="refresh" label="Reset timer" size={52} onPress={tm.reset} />
@@ -122,7 +124,7 @@ export default function Focus() {
           onPress={running ? tm.pause : tm.start}
           style={({ pressed }) => ({
             width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: theme.primary, transform: [{ scale: pressed ? 0.95 : 1 }],
+            backgroundColor: focusPaper.action, transform: [{ scale: pressed ? 0.95 : 1 }],
             shadowColor: running ? theme.accent : theme.primary, shadowOpacity: 0.45, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8,
           })}
         >
@@ -132,7 +134,7 @@ export default function Focus() {
       </View>
 
       <GhostButton label={soundsOpen ? "Hide study sounds" : "Study sounds"} icon="headset-outline" onPress={() => setSoundsOpen((open) => !open)} />
-      {soundsOpen ? <Card style={{ gap: 14, marginTop: 10 }}>
+      {soundsOpen ? <Card tone="mint" style={{ gap: 14, marginTop: 10 }}>
         {ambientRows.map((r) => (
           <View key={r.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Pressable
@@ -156,7 +158,7 @@ export default function Focus() {
       {!running ? (
         <>
           <SectionTitle right={<GhostButton label="Log" icon="add" onPress={() => setLogOpen(true)} />}>Today&apos;s sessions</SectionTitle>
-          <Card>
+          <Card tone="sky">
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 8 }}>
               <Txt w="bold" size={24}>{todayMin}</Txt>
               <Txt size={13} color={theme.sub}>of {goal} min goal</Txt>

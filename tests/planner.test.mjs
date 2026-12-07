@@ -3,6 +3,7 @@ import test from 'node:test';
 import { buildTodayPlan, upcomingCountdowns } from '../src/lib/planner.ts';
 import { applyTaskEdit, moveTaskToDay } from '../src/lib/taskEdit.ts';
 import { createSeed } from '../src/lib/seed.ts';
+import { paper, paperStyle, stablePaper } from '../src/theme/pastels.ts';
 
 const date = (day, hour = 0, min = 0) => new Date(2026, 5, day, hour, min);
 const task = (id, date, done = false) => ({
@@ -141,4 +142,34 @@ test('fresh study space has no fake tasks, grades, or study time', () => {
   assert.deepEqual(starter.sessions, []);
   assert.deepEqual(starter.notes, []);
   assert.equal(starter.settings.dailyGoalMinutes, 60);
+});
+
+function contrast(a, b) {
+  const luminance = (hex) => [1, 3, 5]
+    .map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((x) => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)
+    .reduce((sum, x, i) => sum + x * [0.2126, 0.7152, 0.0722][i], 0);
+  const first = luminance(a), second = luminance(b);
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+}
+
+test('pastel text, accents and action labels keep readable contrast in both themes', () => {
+  for (const name of Object.keys(paper)) {
+    for (const dark of [true, false]) {
+      for (const prominent of [true, false]) {
+        const p = paperStyle(name, dark, prominent);
+        for (const [a, b] of [[p.ink, p.surface], [p.accent, p.surface], [p.actionText, p.action],
+          [dark ? '#AFC5BA' : '#466154', p.surface]]) {
+          assert.ok(contrast(a, b) >= 4.5, `${name} contrast ${a} on ${b}: ${contrast(a,b)}`);
+        }
+      }
+    }
+  }
+});
+
+test('habit colors are stable across renders and use the Notes palette', () => {
+  assert.equal(stablePaper('revision-12'), stablePaper('revision-12'));
+  const selected = Array.from({length: 12}, (_, i) => stablePaper(`revision-${i}`));
+  assert.ok(new Set(selected).size >= 4);
+  assert.ok(selected.every((tone) => tone in paper));
 });

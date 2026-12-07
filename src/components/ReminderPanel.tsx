@@ -50,7 +50,7 @@ export function ReminderPanel() {
 
   return (
     <View style={{ gap: 12 }}>
-      <Card style={{ backgroundColor: theme.cardAlt, gap: 4 }}>
+      <Card tone={status === 'blocked' || status === 'muted' ? 'peach' : 'mint'} style={{ gap: 4 }}>
         <Txt w="semibold">Delivery status</Txt>
         <Txt color={theme.sub}>{status ? statusText[status] : 'Checking reminder settings…'}</Txt>
       </Card>

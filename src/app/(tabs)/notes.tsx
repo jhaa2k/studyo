@@ -110,7 +110,7 @@ export default function Notes() {
       {filter === 'formula' || filter === 'all' ? (
         <>
           <SectionTitle>Formula scratchpad</SectionTitle>
-          <Card style={{ padding: 0 }}>
+          <Card tone="lemon" style={{ padding: 0 }}>
             <TextInput
               multiline
               value={data.settings.scratchpad}
@@ -129,7 +129,7 @@ export default function Notes() {
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, padding: 12, borderTopWidth: 1, borderTopColor: theme.border }}
             >
               <Ionicons name={copied === 'scratch' ? 'checkmark-circle' : 'copy-outline'} size={16} color={theme.primary} />
-              <Txt w="medium" size={13} color={theme.primary}>{copied === 'scratch' ? 'Copied' : 'Copy scratchpad'}</Txt>
+              <Txt w="medium" size={13} color={theme.accent}>{copied === 'scratch' ? 'Copied' : 'Copy scratchpad'}</Txt>
             </Pressable>
           </Card>
         </>
@@ -137,7 +137,7 @@ export default function Notes() {
 
       <SectionTitle>{filter === 'all' ? 'Everything' : filter === 'note' ? 'Sticky notes' : filter === 'link' ? 'Study links' : 'Saved formulas'}</SectionTitle>
       {items.length === 0 ? (
-        <Card><Txt size={13} color={theme.sub}>Nothing here yet. Tap + to capture something.</Txt></Card>
+        <Card tone="rose"><Txt size={13} color={theme.sub}>Nothing here yet. Tap + to capture something.</Txt></Card>
       ) : (
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1 }}>{left.map(renderCard)}</View>

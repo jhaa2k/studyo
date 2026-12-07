@@ -7,11 +7,12 @@ import { Card, Field, GhostButton, Header, PrimaryButton, Screen, SectionTitle, 
 import { DateTimeField } from '../../components/DateTimeField';
 import { Habit, ThemeMode } from '../../lib/types';
 import { calcStreak, dateFromHM, dayKey, daysAgo, fmtHM, hm } from '../../lib/time';
+import { paperStyle, stablePaper } from '../../theme/pastels';
 import { habitIcons } from '../../theme/theme';
 import { ReminderPanel } from '../../components/ReminderPanel';
 
 export default function Habits() {
-  const { theme, data, toggleHabit, addHabit, deleteHabit, setHabitReminder, updateSettings } = useApp();
+  const { theme, isDark, data, toggleHabit, addHabit, deleteHabit, setHabitReminder, updateSettings } = useApp();
   const today = dayKey();
 
   const [newOpen, setNewOpen] = useState(false);
@@ -26,6 +27,7 @@ export default function Habits() {
   );
   const goalH = data.settings.dailyGoalMinutes / 60;
   const maxH = Math.max(goalH, ...hours, 1);
+  const chart = paperStyle('sky', isDark);
   const totalH = hours.reduce((a, b) => a + b, 0);
   const letters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 
@@ -67,6 +69,7 @@ export default function Habits() {
         {data.habits.map((h) => {
           const done = h.completedDates.includes(today);
           const streak = calcStreak(h.completedDates);
+          const tint = paperStyle(stablePaper(h.id), isDark, done);
           return (
             <Pressable
               key={h.id}
@@ -77,13 +80,13 @@ export default function Habits() {
               }}
               onLongPress={() => confirmDelete(h)}
               style={({ pressed }) => ({
-                width: '48%', borderRadius: 22, padding: 14, borderWidth: 1.5, opacity: pressed ? 0.9 : 1,
-                borderColor: done ? theme.primary : theme.border, backgroundColor: done ? theme.primary + '1F' : theme.card,
+                flexBasis: '46%', flexGrow: 1, borderRadius: 22, padding: 14, borderWidth: 1.5, opacity: pressed ? 0.9 : 1,
+                borderColor: done ? tint.accent : tint.border, backgroundColor: tint.surface,
               })}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
-                <View style={{ width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? theme.primary : theme.cardAlt }}>
-                  <Ionicons name={h.icon} size={20} color={done ? '#fff' : theme.sub} />
+                <View style={{ width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? tint.action : tint.border }}>
+                  <Ionicons name={h.icon} size={20} color={done ? tint.actionText : tint.accent} />
                 </View>
                 <View style={{ flex: 1 }} />
                 <Pressable onPress={() => openReminder(h)} hitSlop={10}>
@@ -101,7 +104,7 @@ export default function Habits() {
         })}
         <Pressable
           onPress={() => setNewOpen(true)}
-          style={{ width: '48%', minHeight: 120, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.border, alignItems: 'center', justifyContent: 'center', gap: 6 }}
+          style={{ flexBasis: '46%', flexGrow: 1, minHeight: 120, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed', borderColor: theme.border, alignItems: 'center', justifyContent: 'center', gap: 6 }}
         >
           <Ionicons name="add-circle-outline" size={28} color={theme.sub} />
           <Txt w="medium" size={13} color={theme.sub}>New habit</Txt>
@@ -109,7 +112,7 @@ export default function Habits() {
       </View>
 
       <SectionTitle>Weekly focus hours</SectionTitle>
-      <Card>
+      <Card tone="sky">
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, marginBottom: 14 }}>
           <Txt w="bold" size={26}>{totalH.toFixed(1)}</Txt>
           <Txt size={13} color={theme.sub}>hours this week · goal {goalH.toFixed(1)}h/day</Txt>
@@ -124,7 +127,7 @@ export default function Habits() {
                 <View
                   style={{
                     width: 24, height: Math.max(6, (h / maxH) * 105), borderRadius: 8,
-                    backgroundColor: isToday ? theme.accent : theme.primary, opacity: h > 0 ? 1 : 0.25,
+                    backgroundColor: isToday ? chart.accent : paperStyle('mint', isDark).accent, opacity: h > 0 ? 1 : 0.25,
                   }}
                 />
                 <Txt w={isToday ? 'semibold' : 'regular'} size={12} color={isToday ? theme.text : theme.sub} style={{ marginTop: 6 }}>
@@ -137,7 +140,7 @@ export default function Habits() {
       </Card>
 
       <SectionTitle>Settings</SectionTitle>
-      <Card style={{ gap: 18 }}>
+      <Card tone="rose" style={{ gap: 18 }}>
         <View>
           <Txt w="medium" size={13} color={theme.sub} style={{ marginBottom: 8 }}>Appearance</Txt>
           <Segmented<ThemeMode>

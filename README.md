@@ -7,7 +7,7 @@ An offline planner for study sessions, revision, exams, assignments, and notes. 
 - **Focus**: Pomodoro / Deep Work / Break / custom timer (timestamp-based, survives app switches), ambient sounds, session log
 - **Notes & Assets**: colour-coded sticky notes, quick-copy links, formula scratchpad
 - **Habits & Stats**: habit streaks with daily reminders, weekly focus-hours chart, settings (theme, notifications, daily goal)
-- Dark/light theme, haptics, and device-scheduled reminders
+- Notes-inspired pastel cards with a muted dark mode, haptics, and device-scheduled reminders
 
 ## Run it
 ```bash

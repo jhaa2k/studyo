@@ -1,23 +1,17 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { paperStyle } from '../theme/pastels';
 import { useApp } from '../context/AppContext';
 import { Txt } from './ui';
 import { Countdown } from '../lib/types';
 import { countdownParts, fmtDateTime } from '../lib/time';
 
-function Box({ n, label, light }: { n: number; label: string; light?: boolean }) {
-  const { theme } = useApp();
+function Box({ n, label, background, ink, sub }: { n: number; label: string; background: string; ink: string; sub: string }) {
   return (
-    <View
-      style={{
-        flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14,
-        backgroundColor: light ? 'rgba(255,255,255,0.18)' : theme.cardAlt,
-      }}
-    >
-      <Txt w="bold" size={24} color={light ? '#fff' : theme.text}>{n}</Txt>
-      <Txt size={11} color={light ? 'rgba(255,255,255,0.8)' : theme.sub}>{label}</Txt>
+    <View style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: background }}>
+      <Txt w="bold" size={24} color={ink}>{n}</Txt>
+      <Txt size={11} color={sub}>{label}</Txt>
     </View>
   );
 }
@@ -25,51 +19,30 @@ function Box({ n, label, light }: { n: number; label: string; light?: boolean })
 export function CountdownCard({
   item, now, hero, onLongPress,
 }: { item: Countdown; now: number; hero?: boolean; onLongPress: () => void }) {
-  const { theme } = useApp();
+  const { isDark } = useApp();
   const target = new Date(item.targetAt);
   const p = countdownParts(target.getTime(), now);
   const isExam = item.kind === 'exam';
-  const accent = isExam ? theme.warn : theme.accent;
+  const tone = isExam ? 'lemon' : 'peach';
+  const tint = paperStyle(tone, isDark, hero);
+  const tile = paperStyle(tone, isDark);
+  const units = [{ n: p.days, label: 'days' }, { n: p.hours, label: 'hours' }, { n: p.minutes, label: 'min' }];
 
-  const inner = (
-    <>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-        <Ionicons name={isExam ? 'school' : 'document-text'} size={16} color={hero ? '#fff' : accent} />
-        <Txt w="medium" size={12} color={hero ? 'rgba(255,255,255,0.85)' : accent}>
-          {isExam ? 'EXAM' : 'ASSIGNMENT'}
-        </Txt>
-      </View>
-      <Txt w="semibold" size={hero ? 18 : 15} color={hero ? '#fff' : theme.text} numberOfLines={2}>{item.title}</Txt>
-      <Txt size={12} color={hero ? 'rgba(255,255,255,0.8)' : theme.sub} style={{ marginTop: 2, marginBottom: 12 }}>
-        {fmtDateTime(target)}
-      </Txt>
-      {p.done ? (
-        <Txt w="semibold" size={15} color={hero ? '#fff' : theme.sub}>Time&apos;s up</Txt>
-      ) : (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Box n={p.days} label="days" light={hero} />
-          <Box n={p.hours} label="hours" light={hero} />
-          <Box n={p.minutes} label="min" light={hero} />
-        </View>
-      )}
-    </>
-  );
-
-  if (hero) {
-    return (
-      <Pressable onLongPress={onLongPress}>
-        <LinearGradient colors={['#194E3E', '#28694F']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 18 }}>
-          {inner}
-        </LinearGradient>
-      </Pressable>
-    );
-  }
   return (
-    <Pressable
-      onLongPress={onLongPress}
-      style={{ width: 250, backgroundColor: theme.card, borderColor: theme.border, borderWidth: 1, borderRadius: 22, padding: 16 }}
-    >
-      {inner}
+    <Pressable onLongPress={onLongPress} style={{
+      width: hero ? undefined : 230, padding: hero ? 18 : 16, borderRadius: 22,
+      backgroundColor: tint.surface, borderWidth: 1, borderColor: tint.border,
+    }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+        <Ionicons name={isExam ? 'school' : 'document-text'} size={16} color={tint.accent} />
+        <Txt w="semibold" size={12} color={tint.accent}>{isExam ? 'EXAM' : 'ASSIGNMENT'}</Txt>
+      </View>
+      <Txt w="semibold" size={hero ? 18 : 15} color={tint.ink} numberOfLines={2}>{item.title}</Txt>
+      <Txt size={12} color={tint.accent} style={{ marginTop: 2, marginBottom: 12 }}>{fmtDateTime(target)}</Txt>
+      {p.done ? <Txt w="semibold" size={15} color={tint.accent}>Time&apos;s up</Txt> :
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {units.map(({ n, label }) => <Box key={label} n={n} label={label} background={tile.surface} ink={tile.ink} sub={tile.accent} />)}
+        </View>}
     </Pressable>
   );
 }
